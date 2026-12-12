@@ -1,0 +1,69 @@
+The shared link to the conversation:
+https://chatgpt.com/share/6b1cfe34-2f8c-83ee-9613-87910177cff5
+
+
+PDF
+Incubyte assessment: Event Ticket Booking System
+
+This is a full-stack TDD kata. They grade process (commit history, tests, AI transparency) as much as the finished app, so how you build it matters.
+
+What you need to deliver
+Backend: REST API with JWT auth and a real database (SQLite or PostgreSQL, not in-memory)
+Frontend: React, Tailwind, HTML5/CSS3 SPA
+Process: a visible red-green-refactor commit history
+README: setup instructions, screenshots, test report and a "My AI Usage" section
+prompts/ folder: your raw, unedited AI chat history
+Suggested stack
+Layer	Choice	Why
+Backend	Python + FastAPI	Fast to write, you already know Python, and it has built-in validation and docs
+ORM / DB	SQLAlchemy + SQLite (PostgreSQL if you want to deploy)	Simple to set up and run locally
+Tests	pytest + FastAPI TestClient	Quick TDD loop
+Frontend	React (Vite) + Tailwind	Matches the requirement
+Auth	JWT with password hashing (bcrypt)	Required
+
+Node/TypeScript is equally valid. Choose whichever you can write tests in fastest.
+
+Data model
+User: id, name, email (unique), password_hash, role (user / admin)
+Event: id, event_code (unique), name, venue, category, starts_at, ticket_price, seats_available
+Booking: id, user_id, event_id, tickets, total_price, booked_at, status (confirmed / cancelled)
+Business rules to cover with tests
+
+These are the rules reviewers will check:
+
+Unique event code on both create and update, with a clear error.
+Ticket count must be a whole number, at least 1, and no more than the seats available. On failure, seats must not change.
+No booking past events.
+Total price = price at the time of booking × tickets. Store it on the booking, so later price changes don't affect it.
+Cancellation: only the owner, only before the event starts, no double-cancel, and tickets return to the seats available.
+Admin-only endpoints return 403 for normal users, and protected endpoints return 401 without a token.
+Suggested build order (each step = red, green, refactor commits)
+Project setup and a failing health-check test
+Registration, then login and JWT
+Event model: create (admin), unique code rule
+List upcoming events, then search and filters
+Update and delete events
+Booking: validation rules, seat decrement, price snapshot
+Add-seats (admin)
+GET /bookings/me
+Cancellation rules
+Frontend: auth, event list and search, booking, My Bookings, admin UI
+README, screenshots, test report, prompts/ folder
+
+Commit like this: test: add failing test for duplicate event code, then feat: reject duplicate event codes, then refactor: extract event validation.
+
+Common pitfalls
+Seat updates: do the check and the decrement in one database transaction, so two simultaneous bookings can't oversell.
+Route order: declare /api/events/search before any /api/events/{id} route.
+Admin creation: don't let users register themselves as admin. Use a seed script or environment variable.
+Time zones: store dates in UTC and compare "past event" checks in UTC.
+Frontend: disable "Book" for sold-out or already-started events, and show "Cancel" only when the booking is confirmed and the event hasn't started.
+AI policy: follow this closely
+Add the Co-authored-by trailer on every commit where you used AI.
+Save your raw chat exports in prompts/, with no editing or summarising. They state that edited history may lead to rejection. You can redact credentials and personal data.
+Write a genuine "My AI Usage" section: which tools, how you used them and what you thought of the result.
+Start a brand-new repository whose first commit is dated after you received the assessment.
+Be ready to explain every line in the interview, so make sure you understand the code you commit.
+Where can I help?
+
+I can scaffold the FastAPI project with the first failing tests, write the test list for each endpoint, or help design the React pages. Which would you like to start with, and do you prefer FastAPI or Node/TypeScript?
